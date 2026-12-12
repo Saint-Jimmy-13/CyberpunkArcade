@@ -2,6 +2,8 @@
 
 A 3D cyberpunk-styled arcade room built with Three.js, featuring three playable mini-games embedded inside interactive arcade cabinets.
 
+**Live demo:** https://saint-jimmy-13.github.io/CyberpunkArcade/
+
 ---
 
 ## Overview
@@ -105,6 +107,10 @@ CyberpunkArcade/
 
 - **Metal Rush** 3D circuit (*Race track-Mushroom City* by Pasha) and clock (*Low Poly_Clock* by NorTEEN_X) are licensed under CC-BY-4.0 (see `games/metal-rush/models/license.txt` and `games/metal-rush/models/circuit/license.txt`).
 - PBR textures from [ambientCG](https://ambientcg.com) (CC0 1.0).
+
+## License
+
+This project's source code is licensed under the [MIT License](LICENSE). Third-party 3D models and textures retain their respective licenses listed above.
 
 ## Authors
 
