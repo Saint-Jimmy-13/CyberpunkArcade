@@ -1,0 +1,11 @@
+Model Information:
+* title:	Race track-Mushroom City
+* source:	https://sketchfab.com/3d-models/race-track-mushroom-city-85bef6d596b4445b8bd2ffee6fbe6998
+* author:	Pasha (https://sketchfab.com/Pasha.)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Race track-Mushroom City" (https://sketchfab.com/3d-models/race-track-mushroom-city-85bef6d596b4445b8bd2ffee6fbe6998) by Pasha (https://sketchfab.com/Pasha.) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metal Rush</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Racing+Sans+One&family=Titillium+Web:ital,wght@0,400;0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ======== SCHERMATA INIZIALE ======== -->
+  <div id="start-screen">
+    <div class="checker-strip top"></div>
+    <div class="start-content">
+      <h1 class="title">METAL<span class="title-accent">RUSH</span></h1>
+      <p class="subtitle">Clear all checkpoints before time is up! Clocks add extra seconds.</p>
+
+      <div class="difficulty-box">
+        <p class="difficulty-label">Select difficulty</p>
+        <div class="difficulty-buttons">
+          <button class="btn-difficulty" data-difficulty="easy">
+            <span class="diff-name">Easy</span>
+            <span class="diff-desc">☀️ DAY · more time</span>
+          </button>
+          <button class="btn-difficulty" data-difficulty="medium">
+            <span class="diff-name">Medium</span>
+            <span class="diff-desc">🌇 SUNSET · medium time</span>
+          </button>
+          <button class="btn-difficulty" data-difficulty="hard">
+            <span class="diff-name">Hard</span>
+            <span class="diff-desc">🌙 NIGHT · little time</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn-start" disabled>SELECT DIFFICULTY</button>
+
+      <div class="controls-hint">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows — drive</span>
+        <span><kbd>SPACE</kbd> brake</span>
+        <span><kbd>C</kbd> camera</span>
+        <span><kbd>H</kbd> lights</span>
+        <span><kbd>R</kbd> reset</span>
+        <!--<span><kbd>X</kbd> coordinate</span>-->
+      </div>
+    </div>
+
+    <div class="checker-strip bottom"></div>
+  </div>
+
+  <!-- ======== SCHERMATA DI CARICAMENTO ======== -->
+  <div id="loading-screen" class="hidden">
+    <div class="loader-track"><div id="loader-bar"></div></div>
+    <p id="loading-text">Loading circuit…</p>
+  </div>
+
+  <!-- ======== COUNTDOWN ======== -->
+  <div id="countdown" class="hidden"></div>
+
+  <!-- ======== HUD DI GIOCO ======== -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <button id="btn-menu" class="hud-menu-btn" title="Return to main menu">&#8617; MENU</button>
+      <div class="hud-item"><span class="hud-label">TIME LEFT</span><span id="hud-time" class="hud-value hud-timer">0:00.0</span></div>
+      <div class="hud-item"><span class="hud-label">CHECKPOINT</span><span id="hud-checkpoint" class="hud-value">0/0</span></div>
+      <div class="hud-item"><span class="hud-label">TOTAL TIME</span><span id="hud-total" class="hud-value">0:00.0</span></div>
+    </div>
+    <div id="debug-overlay" class="hidden"></div>
+    <div class="hud-right">
+      <span id="hud-speed" class="hud-speed">0</span>
+      <span class="hud-speed-unit">km/h</span>
+    </div>
+    <div id="hud-message" class="hud-message hidden"></div>
+  </div>
+
+  <!-- ======== SCHERMATA DI FINE GARA ======== -->
+  <div id="end-screen" class="hidden">
+    <div class="end-content">
+      <h2 id="end-title">FINISH LINE!</h2>
+      <p id="end-stats"></p>
+      <button id="btn-restart" class="btn-start">PLAY AGAIN</button>
+    </div>
+  </div>
+  <!-- L'ultima versione di three è la 0.184.0, vedere semmai se cambiare... -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+      "@tweenjs/tween.js": "https://cdn.jsdelivr.net/npm/@tweenjs/tween.js@21.0.0/dist/tween.esm.js"
+    }
+  }
+  </script>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

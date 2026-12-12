@@ -1,0 +1,354 @@
+/* ============================================================
+   UI stylesheet
+   Palette: asfalto #101014, carbonio #1b1c22, ambra #ffb347,
+            rosso corsa #e6392f, bianco gara #f4f4f2
+   ============================================================ */
+
+:root {
+  --asphalt: #101014;
+  --carbon: #1b1c22;
+  --amber: #ffb347;
+  --race-red: #e6392f;
+  --white: #f4f4f2;
+  --display: 'Racing Sans One', sans-serif;
+  --body: 'Titillium Web', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--asphalt);
+  font-family: var(--body);
+  color: var(--white);
+}
+
+canvas { display: block; }
+
+.hidden { display: none !important; }
+
+/* ---------- SCHERMATA INIZIALE ---------- */
+
+#start-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgba(230, 57, 47, 0.18), transparent 60%),
+    repeating-linear-gradient(105deg, transparent 0 180px, rgba(255,255,255,0.025) 180px 182px),
+    var(--asphalt);
+}
+
+/* firma visiva: fascia a scacchi da bandiera di arrivo */
+.checker-strip {
+  height: 34px;
+  flex: none;
+  background:
+    repeating-conic-gradient(var(--white) 0% 25%, var(--asphalt) 0% 50%)
+    0 0 / 34px 34px;
+  opacity: 0.9;
+}
+.checker-strip.bottom { transform: scaleY(-1); }
+
+.start-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: 600;
+}
+
+.title {
+  font-family: var(--display);
+  font-size: clamp(56px, 11vw, 128px);
+  line-height: 0.9;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  text-shadow: 4px 4px 0 var(--race-red), 8px 8px 0 rgba(0,0,0,0.55);
+}
+.title-accent { color: var(--amber); }
+
+.subtitle {
+  font-size: 17px;
+  color: rgba(244, 244, 242, 0.7);
+  font-style: italic;
+}
+
+.difficulty-box { margin-top: 10px; }
+
+.difficulty-label {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(244,244,242,0.55);
+  margin-bottom: 12px;
+}
+
+.difficulty-buttons {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-difficulty {
+  font-family: var(--body);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 26px;
+  min-width: 170px;
+  background: var(--carbon);
+  color: var(--white);
+  border: 2px solid rgba(255,255,255,0.12);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  transform: skewX(-6deg);
+}
+.btn-difficulty > * { transform: skewX(6deg); }
+.btn-difficulty:hover { border-color: var(--amber); transform: skewX(-6deg) translateY(-2px); }
+.btn-difficulty.selected {
+  background: var(--amber);
+  color: var(--asphalt);
+  border-color: var(--amber);
+}
+.diff-name { font-size: 19px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.diff-desc { font-size: 12.5px; opacity: 0.75; }
+
+.btn-start {
+  font-family: var(--display);
+  font-size: 24px;
+  font-style: italic;
+  letter-spacing: 0.06em;
+  padding: 14px 54px;
+  margin-top: 8px;
+  color: var(--white);
+  background: var(--race-red);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transform: skewX(-6deg);
+  transition: transform 0.12s ease, filter 0.12s ease, opacity 0.2s ease;
+  box-shadow: 0 6px 0 #8f1f18;
+}
+.btn-start:hover:enabled { filter: brightness(1.12); transform: skewX(-6deg) translateY(-2px); }
+.btn-start:active:enabled { transform: skewX(-6deg) translateY(2px); box-shadow: 0 2px 0 #8f1f18; }
+.btn-start:disabled { opacity: 0.35; cursor: not-allowed; }
+
+.controls-hint {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 14px;
+  font-size: 13px;
+  color: rgba(244,244,242,0.55);
+}
+kbd {
+  font-family: var(--body);
+  background: var(--carbon);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-bottom-width: 3px;
+  border-radius: 4px;
+  padding: 1px 7px;
+  margin: 0 2px;
+  font-size: 12px;
+}
+
+/* ---------- CARICAMENTO ---------- */
+
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: var(--asphalt);
+}
+.loader-track {
+  width: min(420px, 70vw);
+  height: 10px;
+  background: var(--carbon);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#loader-bar {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--race-red), var(--amber));
+  transition: width 0.2s ease;
+}
+#loading-text { font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.7; }
+
+/* ---------- COUNTDOWN ---------- */
+
+#countdown {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(120px, 24vw, 260px);
+  color: var(--amber);
+  text-shadow: 6px 6px 0 rgba(0,0,0,0.6);
+}
+
+/* ---------- HUD ---------- */
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+.hud-left {
+  position: absolute;
+  top: 70px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hud-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: rgba(16, 16, 20, 0.72);
+  border-left: 4px solid var(--amber);
+  padding: 6px 14px;
+  border-radius: 0 6px 6px 0;
+  min-width: 190px;
+}
+.hud-label { font-size: 11px; letter-spacing: 0.22em; opacity: 0.6; }
+.hud-value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.hud-right {
+  position: absolute;
+  bottom: 26px;
+  right: 26px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: rgba(16, 16, 20, 0.72);
+  padding: 8px 20px;
+  border-radius: 6px;
+  border-right: 4px solid var(--race-red);
+}
+.hud-speed {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 54px;
+  font-variant-numeric: tabular-nums;
+}
+.hud-speed-unit { font-size: 15px; opacity: 0.6; }
+
+.hud-message {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 44px;
+  color: var(--amber);
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.6);
+  white-space: nowrap;
+}
+
+/* ---------- FINE GARA ---------- */
+
+#end-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 16, 20, 0.82);
+  backdrop-filter: blur(4px);
+}
+.end-content {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+#end-title {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(48px, 9vw, 96px);
+  text-shadow: 4px 4px 0 var(--race-red);
+}
+#end-stats { font-size: 18px; opacity: 0.85; white-space: pre-line; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+/* ---------- Timer critico + overlay debug/editor ---------- */
+
+.hud-timer { font-size: 26px; }
+.time-critical { color: var(--race-red); animation: blink 0.6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.35; } }
+
+#debug-overlay {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(16, 16, 20, 0.8);
+  border: 1px dashed var(--amber);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+  pointer-events: none;
+}
+
+/* ---------- Bottone "torna al menu" nell'HUD ---------- */
+
+.hud-menu-btn {
+  pointer-events: auto; 
+  align-self: flex-start;
+  font-family: var(--body);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--white);
+  background: rgba(16, 16, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-left: 4px solid var(--race-red);
+  border-radius: 0 6px 6px 0;
+  padding: 7px 14px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.hud-menu-btn:hover {
+  background: var(--race-red);
+  border-color: var(--race-red);
+}

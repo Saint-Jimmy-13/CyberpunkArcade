@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cyberpunk Arcade Nexus</title>
+    <link rel="icon" type="image/x-icon" href="./assets/favicon.ico">
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #05070d;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #hud {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: #7df9ff;
+            font-size: 18px;
+            text-shadow: 0 0 8px rgba(125, 249, 255, 0.8);
+            z-index: 10;
+            pointer-events: none;
+            max-width: 600px;
+        }
+
+        #title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #controls {
+            margin-bottom: 8px;
+        }
+
+        #message {
+            color: white;
+        }
+
+        
+        #panelToggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 30;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #7df9ff;
+            background: rgba(8, 12, 22, 0.85);
+            border: 1px solid rgba(125, 249, 255, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            text-shadow: 0 0 8px rgba(125, 249, 255, 0.8);
+            box-shadow: 0 0 12px rgba(125, 249, 255, 0.25);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        #panelToggle:hover {
+            background: rgba(20, 30, 48, 0.95);
+            box-shadow: 0 0 18px rgba(125, 249, 255, 0.5);
+        }
+
+        #controlPanel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 270px;
+            z-index: 25;
+            box-sizing: border-box;
+            padding: 70px 22px 22px;
+            color: #cdefff;
+            background: linear-gradient(180deg, rgba(10, 14, 26, 0.96), rgba(6, 9, 18, 0.96));
+            border-left: 1px solid rgba(125, 249, 255, 0.35);
+            box-shadow: -8px 0 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            transform: translateX(100%);
+            transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 14px;
+        }
+
+        #controlPanel.open {
+            transform: translateX(0);
+        }
+
+        #controlPanel h2 {
+            margin: 0 0 4px;
+            font-size: 16px;
+            color: #7df9ff;
+            text-shadow: 0 0 8px rgba(125, 249, 255, 0.7);
+        }
+
+        #controlPanel .hint {
+            margin: 0 0 20px;
+            font-size: 11px;
+            color: #6f86a0;
+        }
+
+        #controlPanel .section {
+            margin-bottom: 24px;
+        }
+
+        #controlPanel .section > label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #8fb6d6;
+        }
+
+        .swatches {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.12s;
+        }
+
+        .swatch:hover {
+            transform: scale(1.12);
+            border-color: rgba(255, 255, 255, 0.7);
+        }
+
+        #customColor {
+            width: 100%;
+            height: 34px;
+            background: transparent;
+            border: 1px solid rgba(125, 249, 255, 0.3);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #brightness {
+            width: 100%;
+            accent-color: #7df9ff;
+            cursor: pointer;
+        }
+
+        #brightnessVal {
+            float: right;
+            color: #7df9ff;
+        }
+
+        #lightsToggle,#muteToggle {
+            width: 100%;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #061018;
+            background: #7df9ff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        #lightsToggle.off,#muteToggle.off {
+            color: #7df9ff;
+            background: transparent;
+            border: 1px solid rgba(125, 249, 255, 0.4);
+        }
+
+        .viewButtons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .viewBtn {
+            width: 100%;
+            padding: 9px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: #cdefff;
+            background: rgba(20, 30, 48, 0.6);
+            border: 1px solid rgba(125, 249, 255, 0.25);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.18s, color 0.18s, border-color 0.18s;
+        }
+
+        .viewBtn:hover {
+            background: rgba(30, 44, 68, 0.9);
+        }
+
+        .viewBtn.active {
+            color: #061018;
+            background: #7df9ff;
+            border-color: #7df9ff;
+            font-weight: bold;
+        }
+
+        /* ===== Game overlay ===== */
+        #gameOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #000;
+            display: none;
+        }
+
+        #gameOverlay.open {
+            display: block;
+        }
+
+        #gameFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        #gameOverlayClose {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 101;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #7df9ff;
+            background: rgba(8, 12, 22, 0.85);
+            border: 1px solid rgba(125, 249, 255, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            text-shadow: 0 0 8px rgba(125, 249, 255, 0.8);
+            box-shadow: 0 0 12px rgba(125, 249, 255, 0.25);
+        }
+
+        #gameOverlayClose:hover {
+            background: rgba(20, 30, 48, 0.95);
+        }
+    </style>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+    <div id="hud">
+        <div id="title">Cyberpunk Arcade Nexus</div>
+        <div id="controls">WASD: move | Arrow Left/Right: orbit camera | E: interact | L: lights | C: neon color | V: view | Esc: return</div>
+        <div id="message"></div>
+    </div>
+
+    <button id="panelToggle">CONTROLS</button>
+
+    <aside id="controlPanel">
+        <h2>Control Center</h2>
+        <p class="hint">Adjust the room's atmosphere</p>
+
+        <div class="section">
+            <label>Light color</label>
+            <div class="swatches" id="swatches"></div>
+            <input type="color" id="customColor" value="#00e5ff" />
+        </div>
+
+        <div class="section">
+            <label>Light intensity <span id="brightnessVal">100%</span></label>
+            <input type="range" id="brightness" min="0" max="150" value="100" />
+        </div>
+        <div class="section">
+            <label>Lights</label>
+            <button id="lightsToggle" class="off">OFF</button>
+        </div>
+
+        <div class="section">
+            <label>Music</label>
+            <button id="muteToggle">MUTE</button>
+        </div>
+
+        <div class="section">
+            <label>View</label>
+            <div class="viewButtons" id="viewButtons">
+                <button class="viewBtn active" data-view="third">Third person</button>
+                <button class="viewBtn" data-view="top">Top-down</button>
+                <button class="viewBtn" data-view="first">First person</button>
+            </div>
+        </div>
+    </aside>
+
+    <div id="gameOverlay">
+        <button id="gameOverlayClose">← ARCADE</button>
+        <iframe id="gameFrame" title="Arcade game"></iframe>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>
