@@ -6,6 +6,11 @@ export class Player {
         this.group = new THREE.Group();
         this.scene.add(this.group);
         this.hitboxRadius = 1.8;
+
+        // Shared projectile geometry & material to avoid per-shot GPU allocations
+        this.laserGeo = new THREE.CylinderGeometry(0.04, 0.04, 2.0, 8);
+        this.laserGeo.rotateX(Math.PI / 2);
+        this.laserMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc });
         
         // Fallback model
         const geo = new THREE.ConeGeometry(0.6, 2, 4);
@@ -70,11 +75,7 @@ export class Player {
     }
 
     shoot() {
-        // Updated projectile to look like a laser bolt
-        const geo = new THREE.CylinderGeometry(0.04, 0.04, 2.0, 8);
-        geo.rotateX(Math.PI / 2);
-        const mat = new THREE.MeshBasicMaterial({ color: 0x00ffcc });
-        const projectile = new THREE.Mesh(geo, mat);
+        const projectile = new THREE.Mesh(this.laserGeo, this.laserMat);
         projectile.position.copy(this.group.position);
         projectile.position.z -= 1.5;
         this.scene.add(projectile);

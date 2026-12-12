@@ -24,6 +24,12 @@ class Game {
         this.enemyTimer = 0;
         this.lastShotTime = 0;
 
+        // Shared geometries/materials for particles and enemy lasers
+        this.particleGeo = new THREE.BoxGeometry(0.25, 0.25, 0.25);
+        this.enemyLaserGeo = new THREE.CylinderGeometry(0.06, 0.06, 1.5, 8);
+        this.enemyLaserGeo.rotateX(Math.PI / 2);
+        this.enemyLaserMat = new THREE.MeshBasicMaterial({ color: 0xff1111 });
+
         // Background music (played on start, which is a user gesture)
         this.music = new Audio('voidblaster.mp3');
         this.music.loop = true;
@@ -162,11 +168,10 @@ class Game {
 
     spawnExplosion(position, colorHex) {
         const particleCount = 8 + Math.floor(Math.random() * 6);
-        const geo = new THREE.BoxGeometry(0.25, 0.25, 0.25);
-        const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true });
 
         for (let i = 0; i < particleCount; i++) {
-            const particle = new THREE.Mesh(geo, mat.clone());
+            const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true });
+            const particle = new THREE.Mesh(this.particleGeo, mat);
             particle.position.copy(position);
 
             // Random velocity in all directions
@@ -185,11 +190,7 @@ class Game {
     }
 
     spawnEnemyProjectile(position) {
-        const geo = new THREE.CylinderGeometry(0.06, 0.06, 1.5, 8);
-        geo.rotateX(Math.PI / 2);
-        // Bright red laser
-        const mat = new THREE.MeshBasicMaterial({ color: 0xff1111 });
-        const projectile = new THREE.Mesh(geo, mat);
+        const projectile = new THREE.Mesh(this.enemyLaserGeo, this.enemyLaserMat);
         projectile.position.copy(position);
         projectile.position.z += 1.5;   // Spawn slightly in front of the enemy
 
@@ -214,7 +215,10 @@ class Game {
         this.enemies.forEach(e => this.scene.remove(e));
         this.projectiles.forEach(p => this.scene.remove(p));
         this.enemyProjectiles.forEach(p => this.scene.remove(p));
-        this.particles.forEach(p => this.scene.remove(p));
+        this.particles.forEach(p => {
+            this.scene.remove(p);
+            if (p.material) p.material.dispose();
+        });
 
         this.enemies = [];
         this.projectiles = [];
@@ -371,6 +375,7 @@ class Game {
 
                 if (p.userData.life <= 0) {
                     this.scene.remove(p);
+                    if (p.material) p.material.dispose();
                     this.particles.splice(i, 1);
                 } else {
                     // Apply velocity

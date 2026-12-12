@@ -161,9 +161,7 @@ let car = null;
 let track = null;
 let clockTemplate = null;
 const carTextures = [];
-const groundTextures = [];
 const carTexSettings = { ...CONFIG.car.texture };
-const groundTexSettings = { ...CONFIG.ground.texture };
 const trackMeshes = [];
 const checkpointObjs = [];   // { pos, beacon, ring, taken }
 const clockObjs = [];        // { pos, obj, taken, phase }
@@ -523,19 +521,14 @@ window.addEventListener('keydown', e => {
   if (state.phase !== 'racing' && state.phase !== 'finished') return;
   if (e.code === 'KeyC') state.cameraMode = (state.cameraMode + 1) % 4;
   if (e.code === 'KeyH') car.setHeadlights(!car.headlightsOn);
-  //if (e.code === 'KeyN') cycleAtmosphere();
   if (e.code === 'KeyR') resetCar();
-  if (e.code === 'KeyX') toggleDebugOverlay();
-  // controllo a runtime dell'applicazione delle texture
-  if (e.code === 'KeyT') cycleWrapMode(carTexSettings, carTextures, 'CARROZZERIA');
-  if (e.code === 'KeyG' && groundTextures.length) cycleWrapMode(groundTexSettings, groundTextures, 'TERRENO');
-  if (e.code === 'Digit1' && groundTextures.length) changeRepeat(groundTexSettings, groundTextures, 1 / 1.25, 'TERRENO');
-  if (e.code === 'Digit2' && groundTextures.length) changeRepeat(groundTexSettings, groundTextures, 1.25, 'TERRENO');
-  if (e.code === 'Digit3') changeRepeat(carTexSettings, carTextures, 1 / 1.25, 'CARROZZERIA');
-  if (e.code === 'Digit4') changeRepeat(carTexSettings, carTextures, 1.25, 'CARROZZERIA');
   if (state.editorMode) handleEditorKeys(e.code);
 });
 window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('blur', () => keys.clear());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) keys.clear();
+});
 
 function readInput() {
   input.throttle = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0)
@@ -604,31 +597,6 @@ clocks: ${JSON.stringify(editor.clocks)},`;
   console.log(out);
   if (navigator.clipboard) navigator.clipboard.writeText(out).catch(() => {});
   showMessage('COORDINATE COPIATE (vedi console)');
-}
-
-// ------------------------------------------------------------
-// MODALITÀ DI APPLICAZIONE DELLE TEXTURE A RUNTIME
-//   T = cicla il wrap della carrozzeria (repeat -> clamp -> mirror)
-//   G = cicla il wrap del terreno
-//   1/2 = meno/più ripetizioni sul terreno
-//   3/4 = meno/più ripetizioni sulla carrozzeria
-// NB: con repeat = 1 le modalità sembrano uguali; aumenta le
-// ripetizioni (tasto 4) per vedere bene la differenza sul modello.
-// ------------------------------------------------------------
-const WRAP_ORDER = ['repeat', 'clamp', 'mirror'];
-
-function cycleWrapMode(settings, textures, label) {
-  const next = WRAP_ORDER[(WRAP_ORDER.indexOf(settings.wrapS) + 1) % WRAP_ORDER.length];
-  settings.wrapS = settings.wrapT = next;
-  for (const t of textures) applyTextureSettings(t, settings);
-  showMessage(`${label}: WRAP ${next.toUpperCase()}`);
-}
-
-function changeRepeat(settings, textures, factor, label) {
-  settings.repeatX = Math.max(0.25, Math.round(settings.repeatX * factor * 100) / 100);
-  settings.repeatY = Math.max(0.25, Math.round(settings.repeatY * factor * 100) / 100);
-  for (const t of textures) applyTextureSettings(t, settings);
-  showMessage(`${label}: REPEAT ${settings.repeatX} × ${settings.repeatY}`);
 }
 
 function toggleDebugOverlay() {
@@ -860,6 +828,7 @@ function updateRaceLogic(dt) {
 
 function endRace(won) {
   state.phase = 'finished';
+  if (music) music.pause();
   const total = (performance.now() - state.raceStart) / 1000;
   document.getElementById('end-title').textContent = won ? 'FINISH!' : "TIME'S UP!";
   document.getElementById('end-stats').textContent = won

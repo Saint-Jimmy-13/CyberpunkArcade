@@ -21,6 +21,7 @@ export const gameOverlay = {
 
         window.addEventListener("message", (e) => {
             if (e.origin !== window.location.origin) return;
+            if (e.source !== this.frame.contentWindow) return;
             if (e.data && e.data.type === "arcade:close" && this.isOpen) {
                 this.close();
             }
